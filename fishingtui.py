@@ -18,13 +18,36 @@ cooldown_duration = 3
 last_input = 0
 
 fishes = [
-    ("areziumfish", 2.5),
-    ("shofish", 0.67),
-    ("notafish", 1.3),
-    ("kindafish", 3.5),
-    ("streeterfish", 5.5),
-    ("netherfish", 12.3),
-    ("hajimefish", 25.5)    
+    ("coelacanth", 0.01),
+    ("greatwhiteshark", 0.02),
+    ("megalodon", 0.001),
+    ("whaleshark", 0.03),
+    ("sawfish", 0.05),
+    ("oarfish", 0.08),
+    ("anglerfish", 0.1),
+    ("giant_squid", 0.12),
+    ("mantaray", 0.2),
+    ("hammerheadshark", 0.3),
+    ("tigershark", 0.4),
+    ("swordfish", 0.6),
+    ("bluefin_tuna", 0.8),
+    ("marlin", 1.0),
+    ("barracuda", 1.5),
+    ("pufferfish", 2.0),
+    ("lionfish", 2.5),
+    ("morayeel", 3.0),
+    ("electric_eel", 3.5),
+    ("catfish", 4.0),
+    ("salmon", 5.0),
+    ("trout", 6.0),
+    ("carp", 7.0),
+    ("snapper", 8.0),
+    ("grouper", 9.0),
+    ("clownfish", 10.0),
+    ("angelfish", 12.0),
+    ("goldfish", 15.0),
+    ("sardine", 20.0),
+    ("anchovy", 25.0)
 ]
 weights_by_name = dict(fishes)
 
@@ -39,6 +62,7 @@ if data_folder.exists():
             item_inventory = loaded_data["item_inventory"]
             fish_inventory = loaded_data["fish_inventory"]
             bal = loaded_data["balance"]
+            
     except json.JSONDecodeError:
         item_inventory = {}
         fish_inventory = {}
@@ -52,10 +76,26 @@ def fish():
     items, weights = zip(*fishes)
 
     fish_name, fish_weight = random.choices(fishes, weights = weights, k=1)[0]
+    multihook = random.choices(fishes, weights = weights, k=3)
 
-    print(f"You caught a {fish_name}!")
-    fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
-    return
+    if "Multi-Hook Rod" in item_inventory:
+        for fish_name, fish_weight in multihook:
+            fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+            print(f"You caught a {fish_name}!")
+        return
+    elif "Quick-Cast Rod" in item_inventory:
+        print(f"You caught a {fish_name}!")
+        cooldown_duration = 0 # may be permanent or not, will check if item selling is available and this still continues
+        return
+    elif "Lucky Lure" in item_inventory:
+        for fish_name, fish_weight in multihook:
+            fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+            print(f"You caught a {fish_name}!")
+        return
+    else:
+        print(f"You caught a {fish_name}!")
+        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+        return
 
 def shop():
     global bal
@@ -93,8 +133,12 @@ def sell():
         return
     
     show_inventory()
-    whichfish = input("\nType what fish to sell: ")
-    fish_amount = fish_inventory[whichfish]
+    try:
+        whichfish = input("\nType what fish to sell: ")
+        fish_amount = fish_inventory[whichfish]
+    except:
+        print("[ERROR] Fish not found.")
+        return
     
     if whichfish in fish_inventory:
         try:
@@ -128,6 +172,26 @@ def sell():
             del fish_inventory[whichfish]
     else:
         print("\n[ERROR] Unknown Fish")
+        
+def sellall():
+    global bal
+    
+    if not fish_inventory:
+        print("[ERROR] You do not have fishes in your inventory.")
+        return
+    
+    for fish_name, quantity in list(fish_inventory.items()):
+        if fish_name in weights_by_name:
+            weight = weights_by_name[fish_name]
+            payout = round(VALUE_SCALE / weight)
+            quantitypayout = payout * quantity
+            
+            bal = bal + quantitypayout
+            fish_inventory.pop(fish_name)
+            print(f"Sold {fish_name}({quantity}) for ${quantitypayout}")
+
+        else:
+            print("[ERROR]")  
 
 def balance():  
     print(f"Balance: ${bal}")    
@@ -185,7 +249,10 @@ while True:
         sell()    
         
     elif option == 5:
-        balance()        
+        balance()
+        
+    elif option == 6:
+        sellall()
         
     else:
         print("[ERROR] Unknown Action, Please choose from the menu!")
