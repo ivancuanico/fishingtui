@@ -76,6 +76,7 @@ def fish():
     items, weights = zip(*fishes)
 
     fish_name, fish_weight = random.choices(fishes, weights = weights, k=1)[0]
+    lucky_lure = random.choices(fishes, weights = weights, k=1)
     multihook = random.choices(fishes, weights = weights, k=3)
 
     if "Multi-Hook Rod" in item_inventory:
@@ -83,18 +84,17 @@ def fish():
             fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
             print(f"You caught a {fish_name}!")
         return
-    elif "Quick-Cast Rod" in item_inventory:
-        print(f"You caught a {fish_name}!")
-        cooldown_duration = 0 # may be permanent or not, will check if item selling is available and this still continues
-        return
     elif "Lucky Lure" in item_inventory:
-        for fish_name, fish_weight in multihook:
-            fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
-            print(f"You caught a {fish_name}!")
+        for fish_name, fish_weight in lucky_lure:
+            if fish_weight <= 10:
+                fish_weight += 1000 # temp debug chance
+        
+        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+        print(f"You caught a {fish_name}!")
         return
     else:
         print(f"You caught a {fish_name}!")
-        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 100
         return
 
 def shop():
@@ -163,7 +163,7 @@ def sell():
         payout = round(VALUE_SCALE / weight)
         quantitypayout = payout * fishquantity
         
-        print(f"\nYou have received ${quantitypayout} from selling {whichfish}!")
+        print(f"\nYou have received ${quantitypayout} from selling {whichfish} (x{fishquantity})!")
         
         fish_inventory[whichfish] -= fishquantity
         bal = bal + quantitypayout
@@ -175,6 +175,7 @@ def sell():
         
 def sellall():
     global bal
+    global cooldown_duration
     
     if not fish_inventory:
         print("[ERROR] You do not have fishes in your inventory.")
@@ -188,7 +189,7 @@ def sellall():
             
             bal = bal + quantitypayout
             fish_inventory.pop(fish_name)
-            print(f"Sold {fish_name}({quantity}) for ${quantitypayout}")
+            print(f"Sold {fish_name} (x{quantity}) for ${quantitypayout}")
 
         else:
             print("[ERROR]")  
@@ -231,8 +232,13 @@ while True:
         current_time = time.time()
         wait = current_time - last_input
     
-        if wait < cooldown_duration:
-            seconds = round(cooldown_duration - wait, 1)
+        if "Quick-Cast Rod" in item_inventory:
+            active_cooldown = 1.5
+        else:
+            active_cooldown = cooldown_duration # will be fixed
+        
+        if wait < active_cooldown:
+            seconds = round(active_cooldown - wait, 1)
             print(f"\n\n[COOLDOWN] Wait {seconds} second.")
         else:
             last_input = current_time
