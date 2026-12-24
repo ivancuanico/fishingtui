@@ -1,15 +1,5 @@
 {
-    "item_inventory": {
-        "Lucky Lure": 5000,
-        "Quick-Cast Rod": 3000,
-        "Multi-Hook Rod": 7000
-    },
-    "fish_inventory": {
-        "lionfish": 1,
-        "bluefin_tuna": 1,
-        "morayeel": 2,
-        "marlin": 1,
-        "sardine": 1
-    },
-    "balance": 408976
+    "item_inventory": {},
+    "fish_inventory": {},
+    "balance": 0
 }
