@@ -1,22 +1,15 @@
 {
     "item_inventory": {
         "Lucky Lure": 5000,
-        "Quick-Cast Rod": 3000
+        "Quick-Cast Rod": 3000,
+        "Multi-Hook Rod": 7000
     },
     "fish_inventory": {
-        "clownfish": 3,
-        "goldfish": 3,
-        "barracuda": 1,
-        "carp": 1,
-        "anchovy": 3,
-        "sardine": 6,
-        "pufferfish": 1,
-        "salmon": 1,
-        "trout": 1,
-        "electric_eel": 1,
-        "mantaray": 1,
-        "angelfish": 2,
-        "grouper": 1
+        "lionfish": 1,
+        "bluefin_tuna": 1,
+        "morayeel": 2,
+        "marlin": 1,
+        "sardine": 1
     },
-    "balance": 231270
+    "balance": 408976
 }

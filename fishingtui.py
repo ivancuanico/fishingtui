@@ -75,26 +75,38 @@ else:
 def fish():
     items, weights = zip(*fishes)
 
+    increased_chances = []
+    
+    for chance in weights:
+        if chance <= 5:
+            chance = chance * 4
+            increased_chances.append(chance)
+        else:
+            increased_chances.append(chance)
+
     fish_name, fish_weight = random.choices(fishes, weights = weights, k=1)[0]
-    lucky_lure = random.choices(fishes, weights = weights, k=1)
+    lucky_lure = random.choices(fishes, weights = increased_chances, k=1)
     multihook = random.choices(fishes, weights = weights, k=3)
+    lucky_multihook = random.choices(fishes, weights = increased_chances, k=3)
 
     if "Multi-Hook Rod" in item_inventory:
-        for fish_name, fish_weight in multihook:
-            fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
-            print(f"You caught a {fish_name}!")
+        if "Lucky Lure" in item_inventory:
+            for fish_name, fish_weight in lucky_multihook:
+                fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+                print(f"You caught a {fish_name}!")
+        else:
+            for fish_name, fish_weight in multihook:
+                fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+                print(f"You caught a {fish_name}!")
         return
     elif "Lucky Lure" in item_inventory:
         for fish_name, fish_weight in lucky_lure:
-            if fish_weight <= 10:
-                fish_weight += 1000 # temp debug chance
-        
-        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
-        print(f"You caught a {fish_name}!")
+            fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
+            print(f"You caught a {fish_name}!")
         return
     else:
         print(f"You caught a {fish_name}!")
-        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 100
+        fish_inventory[fish_name] = fish_inventory.get(fish_name, 0) + 1
         return
 
 def shop():
@@ -105,6 +117,10 @@ def shop():
         print(f"{item} (${item_price})")
         
     item_purchase = input("\nEnter the name of the item you want to buy: ")
+    
+    if item_purchase in item_inventory:
+        print("[ERROR] Already owned!")
+        return
     
     if item_purchase in store:
         item_price = store[item_purchase]
@@ -122,6 +138,7 @@ def shop():
 def show_inventory():
     for fish_name, fish_quantity in fish_inventory.items():
         print(f"Fish: {fish_name} (x{fish_quantity})")
+    print("")
     for item_name, item_price in item_inventory.items():
         print(f"Item: {item_name}")
 
@@ -134,42 +151,42 @@ def sell():
     
     show_inventory()
     try:
-        whichfish = input("\nType what fish to sell: ")
-        fish_amount = fish_inventory[whichfish]
+        sell_choice = input("\nType what to sell: ")
+        fish_amount = fish_inventory[sell_choice]
     except:
-        print("[ERROR] Fish not found.")
+        print("[ERROR] Item/Fish not found.")
         return
     
-    if whichfish in fish_inventory:
+    if sell_choice in fish_inventory:
         try:
             if fish_amount > 1:
-                fishquantity = int(input(f"How many {whichfish} would you like to sell?: "))
+                fishquantity = int(input(f"How many {sell_choice} would you like to sell?: "))
             else:
                 fishquantity = 1
             
             if fishquantity <= 0:
-                print(f"[ERROR] You cannot sell less than 0 {whichfish}.")
+                print(f"[ERROR] You cannot sell less than 0 {sell_choice}.")
                 return
             
-            elif fishquantity > fish_inventory[whichfish]:
-                print(f"[ERROR] You don't have enough {whichfish}") 
+            elif fishquantity > fish_inventory[sell_choice]:
+                print(f"[ERROR] You don't have enough {sell_choice}") 
                 return
             
         except ValueError:
             print("[ERROR] Input a number.")
             return
         
-        weight = weights_by_name[whichfish]
+        weight = weights_by_name[sell_choice]
         payout = round(VALUE_SCALE / weight)
         quantitypayout = payout * fishquantity
         
-        print(f"\nYou have received ${quantitypayout} from selling {whichfish} (x{fishquantity})!")
+        print(f"\nYou have received ${quantitypayout} from selling {sell_choice} (x{fishquantity})!")
         
-        fish_inventory[whichfish] -= fishquantity
+        fish_inventory[sell_choice] -= fishquantity
         bal = bal + quantitypayout
         
-        if fish_inventory[whichfish] <= 0:
-            del fish_inventory[whichfish]
+        if fish_inventory[sell_choice] <= 0:
+            del fish_inventory[sell_choice]
     else:
         print("\n[ERROR] Unknown Fish")
         
@@ -235,15 +252,15 @@ while True:
         if "Quick-Cast Rod" in item_inventory:
             active_cooldown = 1.5
         else:
-            active_cooldown = cooldown_duration # will be fixed
+            active_cooldown = cooldown_duration
         
         if wait < active_cooldown:
             seconds = round(active_cooldown - wait, 1)
-            print(f"\n\n[COOLDOWN] Wait {seconds} second.")
+            print(f"\n\n[COOLDOWN] Fish again in {seconds} seconds.")
         else:
-            last_input = current_time
             time.sleep(1.5)
             fish()
+            last_input = time.time()
         
     elif option == 2:
         shop()
@@ -258,7 +275,7 @@ while True:
         balance()
         
     elif option == 6:
-        sellall()
+        sellall() #temp debug
         
     else:
         print("[ERROR] Unknown Action, Please choose from the menu!")
