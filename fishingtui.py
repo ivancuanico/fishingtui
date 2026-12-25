@@ -112,28 +112,35 @@ def fish():
 def shop():
     global bal
     
-    print("\n", "==== SHOP ====")
-    for item, item_price in store.items():
-        print(f"{item} (${item_price})")
+    while True:
+        print("\n", "==== SHOP ====")
+        for item, item_price in store.items():
+            print(f"{item} (${item_price})")
+            
+        print(f'\nType "1" to exit the shop.')
         
-    item_purchase = input("\nEnter the name of the item you want to buy: ")
-    
-    if item_purchase in item_inventory:
-        print("[ERROR] Already owned!")
-        return
-    
-    if item_purchase in store:
-        item_price = store[item_purchase]
+        item_purchase = input("\nEnter the name of the item you want to buy: ")
         
-        if item_price > bal:
-            print(f"\n[ERROR] You only have ${bal}, sell for more cash!")
-            return
+        if item_purchase == "1":
+            print("\nExited Shop.")
+            break
+    
+        if item_purchase in item_inventory:
+            print("[ERROR] Already owned!")
+            continue
+    
+        if item_purchase in store:
+            item_price = store[item_purchase]
+        
+            if item_price > bal:
+                print(f"\n[ERROR] You only have ${bal}, sell for more cash!")
+                continue
+            else:
+                bal = bal - item_price
+                item_inventory[item_purchase] = store[item_purchase]
+                print(f"\nYou have bought {item_purchase}. | Balance: ${bal}")
         else:
-            bal = bal - item_price
-            item_inventory[item_purchase] = store[item_purchase]
-            print(f"\nYou have bought {item_purchase}. | Balance: ${bal}")
-    else:
-        print("[ERROR] Item not found.")
+            print("[ERROR] Item not found.")
 
 def show_inventory():
     for fish_name, fish_quantity in fish_inventory.items():
@@ -142,19 +149,20 @@ def show_inventory():
     for item_name, item_price in item_inventory.items():
         print(f"Item: {item_name}")
 
-def sell():
+def sellfish():
     global bal
     
     if not fish_inventory: 
         print("\nYou haven't fished yet")
         return
     
-    show_inventory()
+    for fish_name, fish_quantity in fish_inventory.items():
+        print(f"Fish: {fish_name} (x{fish_quantity})")
     try:
         sell_choice = input("\nType what to sell: ")
         fish_amount = fish_inventory[sell_choice]
     except:
-        print("[ERROR] Item/Fish not found.")
+        print("[ERROR] Fish not found.")
         return
     
     if sell_choice in fish_inventory:
@@ -189,7 +197,31 @@ def sell():
             del fish_inventory[sell_choice]
     else:
         print("\n[ERROR] Unknown Fish")
+
+def sellitem():
+    global bal
+    
+    if not item_inventory:
+        print("[ERROR] You don't have items in your inventory. ")
+        return
+    
+    for item_name, item_price in item_inventory.items():
+        print(f"Item: {item_name}")
+    item_sell = input("\nEnter what item to sell: ")
+    
+    if item_sell in item_inventory:
         
+        item_price = item_inventory[item_sell]
+        bal += item_price
+        del item_inventory[item_sell]
+        
+        print(f"\nSold {item_sell} for ${item_price}.")
+    else:
+        print("[ERROR] Item not found.")
+        
+    return
+    
+
 def sellall():
     global bal
     global cooldown_duration
@@ -205,11 +237,35 @@ def sellall():
             quantitypayout = payout * quantity
             
             bal = bal + quantitypayout
-            fish_inventory.pop(fish_name)
+            del fish_inventory[fish_name]
             print(f"Sold {fish_name} (x{quantity}) for ${quantitypayout}")
 
         else:
             print("[ERROR]")  
+
+def sellmenu():
+    while True:
+        print(f"""
+1. Sell Fish
+2. Sell Item
+3. Sell All Fish
+4. Cancel
+""")
+        
+        try:
+            sellchoice = int(input("Select a choice: "))
+        except ValueError:
+            print("[ERROR] Unknown Choice.")
+            continue
+        
+        if sellchoice == 1:
+            sellfish()
+        elif sellchoice == 2:
+            sellitem()
+        elif sellchoice == 3:
+            sellall()
+        elif sellchoice == 4:
+            break
 
 def balance():  
     print(f"Balance: ${bal}")    
@@ -269,13 +325,10 @@ while True:
         show_inventory()
         
     elif option == 4:
-        sell()    
+        sellmenu()    
         
     elif option == 5:
         balance()
-        
-    elif option == 6:
-        sellall() #temp debug
         
     else:
         print("[ERROR] Unknown Action, Please choose from the menu!")
