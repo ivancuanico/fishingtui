@@ -1,5 +1,7 @@
 {
     "item_inventory": {},
-    "fish_inventory": {},
+    "fish_inventory": {
+        "carp": 1
+    },
     "balance": 0
 }
