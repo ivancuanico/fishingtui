@@ -36,9 +36,9 @@ To quit, press `Ctrl+C` at the main menu.
 
 | Item | Price | Effect |
 |---|---|---|
-| Quick-Cast Rod | $3,000 | Cooldown drops from 3 seconds to 1.5 |
-| Lucky Lure | $5,000 | Better odds for rare fish |
-| Multi-Hook Rod | $7,000 | 3 fish per cast (repeats possible) |
+| Quick-Cast Rod | $15,000 | Cooldown drops from 3 seconds to 1.5 |
+| Lucky Lure | $35,000 | Better odds for rare fish |
+| Multi-Hook Rod | $70,000 | 3 fish per cast (repeats possible) |
 
 Items can be sold back for their full price.
 
