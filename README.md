@@ -46,6 +46,6 @@ Items can be sold back for their full price.
 
 Each fish sells for `5000 / weight`, rounded. A lower weight means a rarer and more valuable fish.
 
-## What I learned
+## Python concepts and libraries used
 
 Lists, tuples and dictionaries, weighted random choices, loops, functions, `global`, error handling, timers, and saving data with JSON.
